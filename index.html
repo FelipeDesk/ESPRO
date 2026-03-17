@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamFlix — Assista agora</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== BOTÃO DE ACESSIBILIDADE ===== -->
+  <button class="accessibility-btn" id="accessibilityBtn" aria-label="Abrir menu de acessibilidade">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="1"/>
+      <path d="M12 8v-2"/>
+      <path d="M15.364 9.636l1.414-1.414"/>
+      <path d="M16 12h2"/>
+      <path d="M15.364 14.364l1.414 1.414"/>
+      <path d="M12 16v2"/>
+      <path d="M8.636 14.364l-1.414 1.414"/>
+      <path d="M8 12H6"/>
+      <path d="M8.636 9.636L7.222 8.222"/>
+    </svg>
+  </button>
+
+  <!-- ===== MODAL DE ACESSIBILIDADE ===== -->
+  <div class="accessibility-modal" id="accessibilityModal">
+    <div class="accessibility-modal__content">
+      <div class="accessibility-modal__header">
+        <div class="accessibility-modal__title-group">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="accessibility-modal__icon">
+            <circle cx="12" cy="12" r="1"/>
+            <path d="M12 8v-2"/>
+            <path d="M15.364 9.636l1.414-1.414"/>
+            <path d="M16 12h2"/>
+            <path d="M15.364 14.364l1.414 1.414"/>
+            <path d="M12 16v2"/>
+            <path d="M8.636 14.364l-1.414 1.414"/>
+            <path d="M8 12H6"/>
+            <path d="M8.636 9.636L7.222 8.222"/>
+          </svg>
+          <h2 class="accessibility-modal__title">Acessibilidade</h2>
+        </div>
+        <button class="accessibility-modal__close" id="accessibilityClose" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Áudio Descrição -->
+      <div class="accessibility-option">
+        <div class="accessibility-option__left">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="accessibility-option__icon">
+            <path d="M9 19c-5 1.5-5-2.5-7-4m14 6v-3.87a3.375 3.375 0 0 0-3.375-3.375c-1.995 0-3.313 1.022-4.625 2.562"/>
+            <path d="M16 8A2 2 0 1 1 14 6a2 2 0 0 1 2 2z"/>
+          </svg>
+          <div class="accessibility-option__text">
+            <h3 class="accessibility-option__title">Áudio Descrição</h3>
+            <p class="accessibility-option__desc">Lê o conteúdo em voz alta</p>
+          </div>
+        </div>
+        <button class="accessibility-toggle" id="audioDescToggle" data-state="off">
+          <span class="accessibility-toggle__label">Desativado</span>
+        </button>
+      </div>
+
+      <!-- Tema -->
+      <div class="accessibility-option">
+        <div class="accessibility-option__left">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="accessibility-option__icon">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <div class="accessibility-option__text">
+            <h3 class="accessibility-option__title">Tema</h3>
+            <p class="accessibility-option__desc" id="themeDesc">Modo escuro ativo</p>
+          </div>
+        </div>
+        <button class="accessibility-toggle" id="themeToggle" data-state="dark">
+          <span class="accessibility-toggle__label">Escuro</span>
+        </button>
+      </div>
+
+      <!-- Cores para Daltonismo -->
+      <div class="accessibility-option">
+        <div class="accessibility-option__left">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="accessibility-option__icon">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="6" fill="currentColor" opacity="0.3"/>
+            <path d="M12 6v12M6 12h12" stroke-width="1.5"/>
+          </svg>
+          <div class="accessibility-option__text">
+            <h3 class="accessibility-option__title">Cores para Daltonismo</h3>
+            <p class="accessibility-option__desc">Ajusta cores para melhor visualização</p>
+          </div>
+        </div>
+        <button class="accessibility-toggle" id="colorblindToggle" data-state="off">
+          <span class="accessibility-toggle__label">Desativado</span>
+        </button>
+      </div>
+
+      <!-- Tamanho da Fonte -->
+      <div class="accessibility-option">
+        <div class="accessibility-option__left">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="accessibility-option__icon">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <div class="accessibility-option__text">
+            <h3 class="accessibility-option__title">Tamanho da Fonte</h3>
+            <p class="accessibility-option__desc">Ajusta o tamanho do texto</p>
+          </div>
+        </div>
+        <div class="font-size-controls">
+          <button class="font-size-btn" id="fontSmall" data-size="small">P</button>
+          <button class="font-size-btn active" id="fontMedium" data-size="medium">M</button>
+          <button class="font-size-btn" id="fontLarge" data-size="large">G</button>
+        </div>
+      </div>
+
+      <p class="accessibility-modal__footer">Use as configurações acima para personalizar sua experiência</p>
+    </div>
+  </div>
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="navbar" id="navbar">
+    <div class="navbar__brand">
+      <div class="navbar__logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="13" fill="#4F6EF7" stroke="#6B87FF" stroke-width="1.5"/>
+          <circle cx="10" cy="11" r="3" fill="white" opacity="0.9"/>
+          <circle cx="18" cy="11" r="2" fill="white" opacity="0.6"/>
+          <ellipse cx="14" cy="18" rx="5" ry="3" fill="white" opacity="0.8"/>
+        </svg>
+      </div>
+      <span class="navbar__brand-name">Bubble</span>
+    </div>
+
+    <nav class="navbar__nav">
+      <a href="#" class="navbar__link active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Início
+      </a>
+      <a href="#" class="navbar__link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+        Contato
+      </a>
+      <a href="#" class="navbar__link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Ajuda
+      </a>
+      <a href="#" class="navbar__link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Publicar
+      </a>
+    </nav>
+
+    <div class="navbar__actions">
+      <button class="navbar__search-btn" id="searchToggle" aria-label="Buscar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <div class="navbar__search-box" id="searchBox">
+        <input type="text" placeholder="Buscar filmes, séries..." id="searchInput" />
+      </div>
+      <button class="navbar__btn-login">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Entrar
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+
+  <!-- ===== HERO BANNER ===== -->
+  <section class="hero" id="hero">
+    <div class="hero__bg">
+      <img src="hero-bg.jpg" alt="Stranger Things" class="hero__bg-img" id="heroBgImg" />
+      <div class="hero__overlay"></div>
+      <div class="hero__gradient-left"></div>
+      <div class="hero__gradient-bottom"></div>
+    </div>
+
+    <div class="hero__content">
+      <div class="hero__meta-badges">
+        <span class="badge badge--rating">16+</span>
+        <span class="hero__year">2023</span>
+        <span class="hero__seasons">4 temporadas</span>
+      </div>
+
+      <h1 class="hero__title">Stranger Things</h1>
+
+      <p class="hero__description">
+        Quando um garoto desaparece, uma pequena cidade descobre um mistério envolvendo experimentos secretos, forças sobrenaturais aterrorizantes e uma garota muito estranha.
+      </p>
+
+      <div class="hero__actions">
+        <button class="btn btn--primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Assistir
+        </button>
+        <button class="btn btn--ghost">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Mais informações
+        </button>
+        <button class="btn btn--icon" aria-label="Adicionar à lista">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Indicadores do carrossel -->
+    <div class="hero__indicators">
+      <span class="hero__dot active" data-index="0"></span>
+      <span class="hero__dot" data-index="1"></span>
+      <span class="hero__dot" data-index="2"></span>
+      <span class="hero__dot" data-index="3"></span>
+    </div>
+  </section>
+
+  <!-- ===== SEÇÃO POPULARES ===== -->
+  <section class="section" id="populares">
+    <div class="section__header">
+      <h2 class="section__title">Populares na StreamFlix</h2>
+      <a href="#" class="section__see-all">Ver tudo
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+
+    <div class="cards-row" id="popularRow">
+      <!-- Cards gerados pelo JS -->
+    </div>
+  </section>
+
+  <!-- ===== SEÇÃO CONTINUAR ASSISTINDO ===== -->
+  <section class="section" id="continuar">
+    <div class="section__header">
+      <h2 class="section__title">Continuar Assistindo</h2>
+      <a href="#" class="section__see-all">Ver tudo
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+
+    <div class="cards-row" id="continueRow">
+      <!-- Cards gerados pelo JS -->
+    </div>
+  </section>
+
+  <!-- ===== SEÇÃO NOVIDADES ===== -->
+  <section class="section" id="novidades">
+    <div class="section__header">
+      <h2 class="section__title">Novidades</h2>
+      <a href="#" class="section__see-all">Ver tudo
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+
+    <div class="cards-row" id="newRow">
+      <!-- Cards gerados pelo JS -->
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer__brand">
+      <div class="navbar__logo-icon">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="13" fill="#4F6EF7" stroke="#6B87FF" stroke-width="1.5"/><circle cx="10" cy="11" r="3" fill="white" opacity="0.9"/><circle cx="18" cy="11" r="2" fill="white" opacity="0.6"/><ellipse cx="14" cy="18" rx="5" ry="3" fill="white" opacity="0.8"/></svg>
+      </div>
+      <span>Bubble</span>
+    </div>
+    <p class="footer__copy">&copy; 2024 Bubble StreamFlix. Todos os direitos reservados.</p>
+    <div class="footer__links">
+      <a href="#">Termos de Uso</a>
+      <a href="#">Privacidade</a>
+      <a href="#">Cookies</a>
+      <a href="#">Suporte</a>
+    </div>
+  </footer>
+
+  <script src="accessibility.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
