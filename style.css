@@ -1075,24 +1075,49 @@ body.light-theme .footer {
 }
 
 /* ============================================================
-   FILTRO DALTONISMO - PROTANOPIA
-   ============================================================ */
-body.colorblind-protanopia {
+FILTROS PARA DALTONISMO
+============================================================ */
+
+/* Sem filtro */
+body {
+  filter: none;
+}
+
+.main-content.colorblind-protanopia {
   filter: url(#protanopia-filter);
 }
 
-/* ============================================================
-   FILTRO DALTONISMO - DEUTERANOPIA
-   ============================================================ */
-body.colorblind-deuteranopia {
+.main-content.colorblind-deuteranopia {
   filter: url(#deuteranopia-filter);
 }
 
-/* ============================================================
-   FILTRO DALTONISMO - TRITANOPIA
-   ============================================================ */
-body.colorblind-tritanopia {
+.main-content.colorblind-tritanopia {
   filter: url(#tritanopia-filter);
+}
+
+/* Select de acessibilidade */
+.accessibility-select {
+  min-width: 150px;
+  padding: 8px 12px;
+  border: 1px solid rgba(79, 110, 247, 0.4);
+  border-radius: 8px;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.accessibility-select:hover,
+.accessibility-select:focus {
+  border-color: var(--blue-primary);  
+}
+
+.accessibility-select option {
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
 }
 
 /* ============================================================
@@ -1178,4 +1203,150 @@ body.font-large .accessibility-modal__title {
     margin-left: 0;
     align-self: flex-start;
   }
+}
+
+.watch-modal,
+.video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: none;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.watch-modal.open,
+.video-modal.open {
+  display: flex;
+}
+
+.watch-modal__content {
+  position: relative;
+
+  width: 100%;
+  max-width: 520px;
+
+  padding: 32px;
+
+  background: #1c1916;
+  border-radius: 16px;
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.watch-modal__content h2 {
+  margin: 0 0 8px;
+}
+
+.watch-modal__content p {
+  margin: 0 0 24px;
+
+  color: #aaa;
+}
+
+.watch-modal__close,
+.video-modal__close {
+  position: absolute;
+
+  top: 16px;
+  right: 16px;
+
+  width: 36px;
+  height: 36px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.1);
+
+  color: white;
+
+  font-size: 24px;
+
+  cursor: pointer;
+}
+
+.watch-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.watch-option {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+
+  width: 100%;
+
+  padding: 18px;
+
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.05);
+
+  color: white;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.watch-option:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.watch-option__icon {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 10px;
+
+  background: #4f6ef7;
+
+  font-weight: bold;
+}
+
+.watch-option span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.watch-option small {
+  color: #aaa;
+}
+
+.video-modal__content {
+  position: relative;
+
+  width: 90%;
+  max-width: 1000px;
+}
+
+.trailer-video {
+  display: block;
+
+  width: 100%;
+  max-height: 80vh;
+
+  border-radius: 12px;
+
+  background: black;
 }

@@ -47,12 +47,12 @@ const NEW_TITLES = [
 // ── HERO CAROUSEL DATA ───────────────────────────────────────
 const HERO_SLIDES = [
   {
-    title: 'Stranger Things',
-    year: '2023',
-    seasons: '4 temporadas',
-    rating: '16+',
-    desc: 'Quando um garoto desaparece, uma pequena cidade descobre um mistério envolvendo experimentos secretos, forças sobrenaturais aterrorizantes e uma garota muito estranha.',
-    bg: 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=1200&h=600&fit=crop',
+    title: 'Vingadores: Ultimato',
+    year: '2019',
+    seasons: 'Filme',
+    rating: '12+',
+    desc: 'Após Thanos eliminar metade das criaturas vivas, os Vingadores têm de lidar com a perda de amigos e entes queridos. Com Tony Stark vagando perdido no espaço sem água e comida, Steve Rogers e Natasha Romanov lideram a resistência contra o titã louco.',
+    bg: 'img/hero-bg.jpg',
     color: '#1a1a4e',
   },
   {
@@ -61,7 +61,7 @@ const HERO_SLIDES = [
     seasons: '3 temporadas',
     rating: '16+',
     desc: 'Uma viagem no tempo conecta quatro familias de uma pequena cidade alema em um ciclo de conspiraces que se estende por varias geracoes.',
-    bg: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=1200&h=600&fit=crop',
+    bg: 'img/dark.jpg',
     color: '#0f2a0f',
   },
   {
@@ -70,7 +70,7 @@ const HERO_SLIDES = [
     seasons: '6 temporadas',
     rating: '18+',
     desc: 'A saga epica de uma familia de gangsteres de Birmingham que domina as ruas e os negocios ilegais da Inglaterra pos-Primeira Guerra Mundial.',
-    bg: 'https://images.unsplash.com/photo-1533613220915-121e63e850f7?w=1200&h=600&fit=crop',
+    bg: 'img/peakblinders.jpg',
     color: '#2a1a0a',
   },
   {
@@ -79,7 +79,7 @@ const HERO_SLIDES = [
     seasons: '2 temporadas',
     rating: '18+',
     desc: 'Centenas de pessoas endividadas aceitam um estranho convite para competir em jogos infantis. A recompensa e enorme, mas as consequencias sao fatais.',
-    bg: 'https://images.unsplash.com/photo-1478720568477-152d9e3fb523?w=1200&h=600&fit=crop',
+    bg: 'img/squidgame.jpg',
     color: '#2a0a0a',
   },
 ];
@@ -416,4 +416,82 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('.navbar__btn-login')?.addEventListener('click', () => {
     showToast('Redirecionando para o login…');
   });
+});
+
+const watchButton =
+  document.getElementById('watchButton');
+
+const watchModal =
+  document.getElementById('watchModal');
+
+const watchModalClose =
+  document.getElementById('watchModalClose');
+
+const subtitleOption =
+  document.getElementById('subtitleOption');
+
+const librasOption =
+  document.getElementById('librasOption');
+
+const videoModal =
+  document.getElementById('videoModal');
+
+const videoModalClose =
+  document.getElementById('videoModalClose');
+
+const trailerVideo =
+  document.getElementById('trailerVideo');
+
+
+// Abrir opções
+watchButton.addEventListener('click', () => {
+  watchModal.classList.add('open');
+});
+
+
+// Fechar opções
+watchModalClose.addEventListener('click', () => {
+  watchModal.classList.remove('open');
+});
+
+
+// Trailer com legenda
+subtitleOption.addEventListener('click', () => {
+  openTrailer(
+    'videos/trailer-legenda.mp4'
+  );
+});
+
+
+// Trailer com Libras
+librasOption.addEventListener('click', () => {
+  openTrailer(
+    'videos/trailer-libras.mp4'
+  );
+});
+
+
+// Abrir vídeo
+function openTrailer(videoPath) {
+
+  watchModal.classList.remove('open');
+
+  trailerVideo.src = videoPath;
+
+  videoModal.classList.add('open');
+
+  trailerVideo.play();
+}
+
+
+// Fechar vídeo
+videoModalClose.addEventListener('click', () => {
+
+  trailerVideo.pause();
+
+  trailerVideo.currentTime = 0;
+
+  trailerVideo.src = '';
+
+  videoModal.classList.remove('open');
 });

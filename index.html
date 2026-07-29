@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StreamFlix — Assista agora</title>
+  <title>Bubble</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,7 +57,7 @@
             <path d="M16 8A2 2 0 1 1 14 6a2 2 0 0 1 2 2z"/>
           </svg>
           <div class="accessibility-option__text">
-            <h3 class="accessibility-option__title">Áudio Descrição</h3>
+            <h3 class="accessibility-option__title">Leitor de Tela</h3>
             <p class="accessibility-option__desc">Lê o conteúdo em voz alta</p>
           </div>
         </div>
@@ -83,21 +83,62 @@
       </div>
 
       <!-- Cores para Daltonismo -->
-      <div class="accessibility-option">
+      <div class="accessibility-option accessibility-option--colorblind">
         <div class="accessibility-option__left">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="accessibility-option__icon">
-            <circle cx="12" cy="12" r="10"/>
-            <circle cx="12" cy="12" r="6" fill="currentColor" opacity="0.3"/>
-            <path d="M12 6v12M6 12h12" stroke-width="1.5"/>
+
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="accessibility-option__icon"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="6"
+              fill="currentColor"
+              opacity="0.3"
+            />
+
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+
+            <path d="M12 8v8"/>
+            <path d="M8 12h8"/>
           </svg>
+
           <div class="accessibility-option__text">
-            <h3 class="accessibility-option__title">Cores para Daltonismo</h3>
-            <p class="accessibility-option__desc">Ajusta cores para melhor visualização</p>
+            <h3 class="accessibility-option__title">
+              Cores para Daltonismo
+            </h3>
+
+            <p
+              class="accessibility-option__desc"
+              id="colorblindDesc"
+            >
+              Sem filtro
+            </p>
           </div>
+
         </div>
-        <button class="accessibility-toggle" id="colorblindToggle" data-state="off">
-          <span class="accessibility-toggle__label">Desativado</span>
-        </button>
+
+        <select
+          class="accessibility-select"
+          id="colorblindSelect"
+          aria-label="Selecionar modo de cores para daltonismo"
+        >
+          <option value="none">Sem filtro</option>
+          <option value="protanopia">Protanopia</option>
+          <option value="deuteranopia">Deuteranopia</option>
+          <option value="tritanopia">Tritanopia</option>
+        </select>
+
       </div>
 
       <!-- Tamanho da Fonte -->
@@ -120,6 +161,85 @@
 
       <p class="accessibility-modal__footer">Use as configurações acima para personalizar sua experiência</p>
     </div>
+  </div>
+
+  <!-- ===== MODAL DE OPÇÃO DE ACESSIBILIDADE ===== -->
+  <div class="watch-modal" id="watchModal">
+    <div class="watch-modal__content">
+
+      <button
+        class="watch-modal__close"
+        id="watchModalClose"
+        aria-label="Fechar seleção de acessibilidade"
+      >
+        &times;
+      </button>
+
+      <h2>Como você deseja assistir?</h2>
+
+      <p>
+        Escolha uma opção de acessibilidade para assistir ao trailer.
+      </p>
+
+      <div class="watch-options">
+
+        <button
+          class="watch-option"
+          id="subtitleOption"
+        >
+          <span class="watch-option__icon">CC</span>
+
+          <span>
+            <strong>Legenda em Português</strong>
+            <small>
+              Assista ao trailer com legendas em português.
+            </small>
+          </span>
+        </button>
+
+        <button
+          class="watch-option"
+          id="librasOption"
+        >
+          <span class="watch-option__icon">🤟</span>
+
+          <span>
+            <strong>Assistente de Libras</strong>
+            <small>
+              Assista ao trailer com tradução em Libras.
+            </small>
+          </span>
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== MODAL DO PLAYER ===== -->
+  <div class="video-modal" id="videoModal">
+
+    <div class="video-modal__content">
+
+      <button
+        class="video-modal__close"
+        id="videoModalClose"
+        aria-label="Fechar vídeo"
+      >
+        &times;
+      </button>
+
+      <video
+        id="trailerVideo"
+        class="trailer-video"
+        controls
+        preload="metadata"
+      >
+        Seu navegador não suporta vídeos HTML5.
+      </video>
+
+    </div>
+
   </div>
 
   <!-- ===== NAVBAR ===== -->
@@ -149,10 +269,6 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         Ajuda
       </a>
-      <a href="#" class="navbar__link">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Publicar
-      </a>
     </nav>
 
     <div class="navbar__actions">
@@ -175,7 +291,7 @@
   <!-- ===== HERO BANNER ===== -->
   <section class="hero" id="hero">
     <div class="hero__bg">
-      <img src="hero-bg.jpg" alt="Stranger Things" class="hero__bg-img" id="heroBgImg" />
+      <img src="img/hero-bg.jpg" alt="Stranger Things" class="hero__bg-img" id="heroBgImg" />
       <div class="hero__overlay"></div>
       <div class="hero__gradient-left"></div>
       <div class="hero__gradient-bottom"></div>
@@ -183,19 +299,19 @@
 
     <div class="hero__content">
       <div class="hero__meta-badges">
-        <span class="badge badge--rating">16+</span>
-        <span class="hero__year">2023</span>
-        <span class="hero__seasons">4 temporadas</span>
+        <span class="badge badge--rating">12+</span>
+        <span class="hero__year">2019</span>
+        <span class="hero__seasons">Filme</span>
       </div>
 
-      <h1 class="hero__title">Stranger Things</h1>
+      <h1 class="hero__title">Vingadores: Ultimato</h1>
 
       <p class="hero__description">
-        Quando um garoto desaparece, uma pequena cidade descobre um mistério envolvendo experimentos secretos, forças sobrenaturais aterrorizantes e uma garota muito estranha.
+        Após Thanos eliminar metade das criaturas vivas, os Vingadores têm de lidar com a perda de amigos e entes queridos. Com Tony Stark vagando perdido no espaço sem água e comida, Steve Rogers e Natasha Romanov lideram a resistência contra o titã louco.
       </p>
 
       <div class="hero__actions">
-        <button class="btn btn--primary">
+        <button class="btn btn--primary" id="watchButton">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           Assistir
         </button>
@@ -221,7 +337,7 @@
   <!-- ===== SEÇÃO POPULARES ===== -->
   <section class="section" id="populares">
     <div class="section__header">
-      <h2 class="section__title">Populares na StreamFlix</h2>
+      <h2 class="section__title">Populares na Bubble</h2>
       <a href="#" class="section__see-all">Ver tudo
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
       </a>
@@ -270,7 +386,7 @@
       </div>
       <span>Bubble</span>
     </div>
-    <p class="footer__copy">&copy; 2024 Bubble StreamFlix. Todos os direitos reservados.</p>
+    <p class="footer__copy">&copy; 2026 Bubble. Todos os direitos reservados.</p>
     <div class="footer__links">
       <a href="#">Termos de Uso</a>
       <a href="#">Privacidade</a>

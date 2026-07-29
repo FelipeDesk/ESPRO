@@ -10,42 +10,72 @@ class AccessibilityManager {
 
     this.audioDescToggle = document.getElementById('audioDescToggle');
     this.themeToggle = document.getElementById('themeToggle');
-    this.colorblindToggle = document.getElementById('colorblindToggle');
+
+    // Daltonismo
+    this.colorblindSelect = document.getElementById('colorblindSelect');
+    this.colorblindDesc = document.getElementById('colorblindDesc');
+
     this.fontSmallBtn = document.getElementById('fontSmall');
     this.fontMediumBtn = document.getElementById('fontMedium');
     this.fontLargeBtn = document.getElementById('fontLarge');
 
-    this.loadSettings();
-    this.initEventListeners();
+    // Primeiro cria os filtros
     this.createColorblindFilters();
+
+    // Depois carrega as configurações
+    this.loadSettings();
+
+    // Por último configura os eventos
+    this.initEventListeners();
   }
 
   // ── INICIALIZAR EVENT LISTENERS ──────────────────────────
   initEventListeners() {
     // Abrir/Fechar modal
     this.btn.addEventListener('click', () => this.openModal());
+
     this.closeBtn.addEventListener('click', () => this.closeModal());
+
     this.modal.addEventListener('click', (e) => {
-      if (e.target === this.modal) this.closeModal();
+      if (e.target === this.modal) {
+        this.closeModal();
+      }
     });
 
     // Áudio Descrição
-    this.audioDescToggle.addEventListener('click', () => this.toggleAudioDesc());
+    this.audioDescToggle.addEventListener('click', () => {
+      this.toggleAudioDesc();
+    });
 
     // Tema
-    this.themeToggle.addEventListener('click', () => this.toggleTheme());
+    this.themeToggle.addEventListener('click', () => {
+      this.toggleTheme();
+    });
 
     // Daltonismo
-    this.colorblindToggle.addEventListener('click', () => this.toggleColorblind());
+    this.colorblindSelect.addEventListener('change', (e) => {
+      this.setColorblindMode(e.target.value);
+    });
 
     // Tamanho da Fonte
-    this.fontSmallBtn.addEventListener('click', () => this.setFontSize('small'));
-    this.fontMediumBtn.addEventListener('click', () => this.setFontSize('medium'));
-    this.fontLargeBtn.addEventListener('click', () => this.setFontSize('large'));
+    this.fontSmallBtn.addEventListener('click', () => {
+      this.setFontSize('small');
+    });
+
+    this.fontMediumBtn.addEventListener('click', () => {
+      this.setFontSize('medium');
+    });
+
+    this.fontLargeBtn.addEventListener('click', () => {
+      this.setFontSize('large');
+    });
 
     // Fechar com ESC
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.modal.classList.contains('open')) {
+      if (
+        e.key === 'Escape' &&
+        this.modal.classList.contains('open')
+      ) {
         this.closeModal();
       }
     });
@@ -68,37 +98,195 @@ class AccessibilityManager {
     const newState = isOn ? 'off' : 'on';
 
     this.audioDescToggle.dataset.state = newState;
-    this.audioDescToggle.querySelector('.accessibility-toggle__label').textContent =
-      newState === 'on' ? 'Ativado' : 'Desativado';
 
-    localStorage.setItem('audioDesc', newState);
+    this.audioDescToggle.querySelector(
+      '.accessibility-toggle__label'
+    ).textContent = newState === 'on'
+      ? 'Ativado'
+      : 'Desativado';
+
+    this.audioDescToggle.setAttribute(
+      'aria-pressed',
+      newState === 'on'
+    );
+
+    this.audioDescToggle.setAttribute(
+      'aria-label',
+      newState === 'on'
+        ? 'Desativar leitor de tela'
+        : 'Ativar leitor de tela'
+    );
+
+    localStorage.setItem(
+      'screenReader',
+      newState
+    );
 
     if (newState === 'on') {
-      this.speakText('Áudio descrição ativado. Todos os elementos da página serão descritos em voz alta.');
+      this.speakText(
+        'Leitor de tela ativado. Use a tecla Tab para navegar pelos elementos da página.'
+      );
+
+      this.enableScreenReader();
+    } else {
+      this.stopSpeech();
+      this.disableScreenReader();
     }
   }
 
   speakText(text) {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(text);
+
       utterance.lang = 'pt-BR';
       utterance.rate = 0.9;
+
       speechSynthesis.cancel();
       speechSynthesis.speak(utterance);
+    }
+  }
+
+  enableScreenReader() {
+    this.screenReaderElements =
+      document.querySelectorAll(
+        'button, a, input, select, textarea, [tabindex="0"]'
+      );
+
+    this.screenReaderElements.forEach((element) => {
+      element.addEventListener(
+        'focus',
+        this.handleFocus
+      );
+    });
+  }
+
+  disableScreenReader() {
+    if (!this.screenReaderElements) {
+      return;
+    }
+
+    this.screenReaderElements.forEach((element) => {
+      element.removeEventListener(
+        'focus',
+        this.handleFocus
+      );
+    });
+  }
+
+  handleFocus = (event) => {
+    const element = event.target;
+
+    const description =
+      this.getElementDescription(element);
+
+    if (description) {
+      this.speakText(description);
+    }
+  };
+
+  getElementDescription(element) {
+
+    // Botões
+    if (element.tagName === 'BUTTON') {
+
+      const ariaLabel =
+        element.getAttribute('aria-label');
+
+      if (ariaLabel) {
+        return `Botão. ${ariaLabel}`;
+      }
+
+      const text =
+        element.textContent.trim();
+
+      if (text) {
+        return `Botão. ${text}`;
+      }
+    }
+
+    // Links
+    if (element.tagName === 'A') {
+
+      const text =
+        element.textContent.trim();
+
+      if (text) {
+        return `Link. ${text}`;
+      }
+    }
+
+    // Campos de formulário
+    if (
+      element.tagName === 'INPUT' ||
+      element.tagName === 'TEXTAREA' ||
+      element.tagName === 'SELECT'
+    ) {
+
+      const label =
+        element.getAttribute('aria-label');
+
+      if (label) {
+        return `Campo. ${label}`;
+      }
+
+      const placeholder =
+        element.getAttribute('placeholder');
+
+      if (placeholder) {
+        return `Campo. ${placeholder}`;
+      }
+    }
+
+    // Imagens
+    if (element.tagName === 'IMG') {
+
+      const alt =
+        element.getAttribute('alt');
+
+      if (alt) {
+        return `Imagem. ${alt}`;
+      }
+    }
+
+    // Outros elementos
+    const text =
+      element.textContent.trim();
+
+    if (text) {
+      return text;
+    }
+
+    return '';
+  }
+
+  stopSpeech() {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
     }
   }
 
   // ── TEMA ─────────────────────────────────────────────────
   toggleTheme() {
     const currentTheme = this.themeToggle.dataset.state;
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+    const newTheme =
+      currentTheme === 'dark'
+        ? 'light'
+        : 'dark';
 
     this.themeToggle.dataset.state = newTheme;
-    this.themeToggle.querySelector('.accessibility-toggle__label').textContent =
-      newTheme === 'dark' ? 'Escuro' : 'Claro';
+
+    this.themeToggle.querySelector(
+      '.accessibility-toggle__label'
+    ).textContent = newTheme === 'dark'
+      ? 'Escuro'
+      : 'Claro';
 
     const themeDesc = document.getElementById('themeDesc');
-    themeDesc.textContent = newTheme === 'dark' ? 'Modo escuro ativo' : 'Modo claro ativo';
+
+    themeDesc.textContent = newTheme === 'dark'
+      ? 'Modo escuro ativo'
+      : 'Modo claro ativo';
 
     if (newTheme === 'light') {
       document.body.classList.add('light-theme');
@@ -110,122 +298,249 @@ class AccessibilityManager {
   }
 
   // ── DALTONISMO ───────────────────────────────────────────
-  toggleColorblind() {
-    const isOn = this.colorblindToggle.dataset.state === 'on';
-    const newState = isOn ? 'off' : 'on';
+  setColorblindMode(mode) {
 
-    this.colorblindToggle.dataset.state = newState;
-    this.colorblindToggle.querySelector('.accessibility-toggle__label').textContent =
-      newState === 'on' ? 'Ativado' : 'Desativado';
+    // Remove todos os filtros anteriores
+    const mainContent = document.querySelector('.main-content');
 
-    // Aplicar filtro apenas ao conteudo, nao ao body inteiro para evitar quebra de layout
-    const mainContent = document.querySelector('main') || document.body;
-    mainContent.classList.remove('colorblind-protanopia', 'colorblind-deuteranopia', 'colorblind-tritanopia');
+    mainContent.classList.remove(
+      'colorblind-protanopia',
+      'colorblind-deuteranopia',
+      'colorblind-tritanopia'
+    );
 
-    if (newState === 'on') {
-      mainContent.classList.add('colorblind-protanopia');
-      this.colorblindToggle.classList.add('active');
-    } else {
-      this.colorblindToggle.classList.remove('active');
+    // Aplica o filtro selecionado
+    switch (mode) {
+
+      case 'protanopia':
+        mainContent.classList.add(
+          'colorblind-protanopia'
+        );
+        break;
+
+      case 'deuteranopia':
+        mainContent.classList.add(
+          'colorblind-deuteranopia'
+        );
+        break;
+
+      case 'tritanopia':
+        mainContent.classList.add(
+          'colorblind-tritanopia'
+        );
+        break;
+
+      case 'none':
+      default:
+        // Sem filtro
+        break;
     }
 
-    localStorage.setItem('colorblind', newState);
+    // Nomes exibidos na descrição
+    const modeNames = {
+      none: 'Sem filtro',
+      protanopia: 'Protanopia',
+      deuteranopia: 'Deuteranopia',
+      tritanopia: 'Tritanopia'
+    };
+
+    // Atualiza descrição apenas se o elemento existir
+    if (this.colorblindDesc) {
+      this.colorblindDesc.textContent =
+        modeNames[mode] || 'Sem filtro';
+    }
+
+    // Atualiza o select
+    if (this.colorblindSelect) {
+      this.colorblindSelect.value = mode;
+    }
+
+    // Salva preferência
+    localStorage.setItem(
+      'colorblindMode',
+      mode
+    );
   }
 
   // ── TAMANHO DA FONTE ─────────────────────────────────────
   setFontSize(size) {
-    // Remove todas as classes de tamanho
-    document.body.classList.remove('font-small', 'font-large');
 
-    // Adiciona a nova classe se não for medium
+    document.body.classList.remove(
+      'font-small',
+      'font-large'
+    );
+
     if (size !== 'medium') {
-      document.body.classList.add(`font-${size}`);
+      document.body.classList.add(
+        `font-${size}`
+      );
     }
 
-    // Atualiza botões ativos
-    this.fontSmallBtn.classList.toggle('active', size === 'small');
-    this.fontMediumBtn.classList.toggle('active', size === 'medium');
-    this.fontLargeBtn.classList.toggle('active', size === 'large');
+    this.fontSmallBtn.classList.toggle(
+      'active',
+      size === 'small'
+    );
 
-    localStorage.setItem('fontSize', size);
+    this.fontMediumBtn.classList.toggle(
+      'active',
+      size === 'medium'
+    );
+
+    this.fontLargeBtn.classList.toggle(
+      'active',
+      size === 'large'
+    );
+
+    localStorage.setItem(
+      'fontSize',
+      size
+    );
   }
 
   // ── CRIAR FILTROS SVG PARA DALTONISMO ────────────────────
   createColorblindFilters() {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('style', 'display:none;');
+
+    // Evita criar o SVG mais de uma vez
+    if (document.getElementById('colorblindFilters')) {
+      return;
+    }
+
+    const svg = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'svg'
+    );
+
+    svg.setAttribute(
+      'id',
+      'colorblindFilters'
+    );
+
+    svg.setAttribute(
+      'style',
+      'display:none;'
+    );
+
     svg.innerHTML = `
       <defs>
-        <!-- Protanopia (Daltonismo Vermelho) -->
+
+        <!-- Protanopia -->
         <filter id="protanopia-filter">
-          <feColorMatrix type="matrix" values="
-            0.567, 0.433, 0.000, 0, 0
-            0.558, 0.442, 0.000, 0, 0
-            0.000, 0.242, 0.758, 0, 0
-            0.000, 0.000, 0.000, 1, 0"/>
+          <feColorMatrix
+            type="matrix"
+            values="
+              0.567 0.433 0.000 0 0
+              0.558 0.442 0.000 0 0
+              0.000 0.242 0.758 0 0
+              0.000 0.000 0.000 1 0
+            "
+          />
         </filter>
 
-        <!-- Deuteranopia (Daltonismo Verde) -->
+        <!-- Deuteranopia -->
         <filter id="deuteranopia-filter">
-          <feColorMatrix type="matrix" values="
-            0.625, 0.375, 0.000, 0, 0
-            0.700, 0.300, 0.000, 0, 0
-            0.000, 0.300, 0.700, 0, 0
-            0.000, 0.000, 0.000, 1, 0"/>
+          <feColorMatrix
+            type="matrix"
+            values="
+              0.625 0.375 0.000 0 0
+              0.700 0.300 0.000 0 0
+              0.000 0.300 0.700 0 0
+              0.000 0.000 0.000 1 0
+            "
+          />
         </filter>
 
-        <!-- Tritanopia (Daltonismo Azul-Amarelo) -->
+        <!-- Tritanopia -->
         <filter id="tritanopia-filter">
-          <feColorMatrix type="matrix" values="
-            0.950, 0.050, 0.000, 0, 0
-            0.000, 0.433, 0.567, 0, 0
-            0.000, 0.475, 0.525, 0, 0
-            0.000, 0.000, 0.000, 1, 0"/>
+          <feColorMatrix
+            type="matrix"
+            values="
+              0.950 0.050 0.000 0 0
+              0.000 0.433 0.567 0 0
+              0.000 0.475 0.525 0 0
+              0.000 0.000 0.000 1 0
+            "
+          />
         </filter>
+
       </defs>
     `;
+
     document.body.appendChild(svg);
   }
 
   // ── CARREGAR CONFIGURAÇÕES ───────────────────────────────
   loadSettings() {
+
     // Áudio Descrição
-    const audioDesc = localStorage.getItem('audioDesc') || 'off';
-    this.audioDescToggle.dataset.state = audioDesc;
-    this.audioDescToggle.querySelector('.accessibility-toggle__label').textContent =
-      audioDesc === 'on' ? 'Ativado' : 'Desativado';
+    const audioDesc =
+      localStorage.getItem('audioDesc') || 'off';
+
+    this.audioDescToggle.dataset.state =
+      audioDesc;
+
+    this.audioDescToggle.querySelector(
+      '.accessibility-toggle__label'
+    ).textContent =
+      audioDesc === 'on'
+        ? 'Ativado'
+        : 'Desativado';
+
 
     // Tema
-    const theme = localStorage.getItem('theme') || 'dark';
-    this.themeToggle.dataset.state = theme;
-    this.themeToggle.querySelector('.accessibility-toggle__label').textContent =
-      theme === 'dark' ? 'Escuro' : 'Claro';
-    const themeDesc = document.getElementById('themeDesc');
-    themeDesc.textContent = theme === 'dark' ? 'Modo escuro ativo' : 'Modo claro ativo';
+    const theme =
+      localStorage.getItem('theme') || 'dark';
+
+    this.themeToggle.dataset.state =
+      theme;
+
+    this.themeToggle.querySelector(
+      '.accessibility-toggle__label'
+    ).textContent =
+      theme === 'dark'
+        ? 'Escuro'
+        : 'Claro';
+
+    const themeDesc =
+      document.getElementById('themeDesc');
+
+    themeDesc.textContent =
+      theme === 'dark'
+        ? 'Modo escuro ativo'
+        : 'Modo claro ativo';
 
     if (theme === 'light') {
-      document.body.classList.add('light-theme');
+      document.body.classList.add(
+        'light-theme'
+      );
     }
+
 
     // Daltonismo
-    const colorblind = localStorage.getItem('colorblind') || 'off';
-    this.colorblindToggle.dataset.state = colorblind;
-    this.colorblindToggle.querySelector('.accessibility-toggle__label').textContent =
-      colorblind === 'on' ? 'Ativado' : 'Desativado';
+    const colorblindMode =
+      localStorage.getItem('colorblindMode') ||
+      'none';
 
-    if (colorblind === 'on') {
-      const mainContent = document.querySelector('main') || document.body;
-      mainContent.classList.add('colorblind-protanopia');
-      this.colorblindToggle.classList.add('active');
-    }
+    this.setColorblindMode(
+      colorblindMode
+    );
+
 
     // Tamanho da Fonte
-    const fontSize = localStorage.getItem('fontSize') || 'medium';
-    this.setFontSize(fontSize);
+    const fontSize =
+      localStorage.getItem('fontSize') ||
+      'medium';
+
+    this.setFontSize(
+      fontSize
+    );
   }
 }
 
+
 // ── INICIALIZAR AO CARREGAR ──────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  new AccessibilityManager();
-});
+document.addEventListener(
+  'DOMContentLoaded',
+  () => {
+    new AccessibilityManager();
+  }
+);
